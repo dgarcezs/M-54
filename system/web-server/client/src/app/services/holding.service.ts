@@ -15,8 +15,4 @@ export class HoldingService {
   get(assetId: number): Observable<Holding> {
     return this.http.get<Holding>(`${this.baseUrl}/${assetId}`);
   }
-
-  recalculate(): Observable<Holding[]> {
-    return this.http.post<Holding[]>(`${this.baseUrl}/recalculate`, {});
-  }
 }

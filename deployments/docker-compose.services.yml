@@ -21,6 +21,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      PORTFOLIO_SERVICES_HOLDINGADMIN_BASEURL: http://holding-admin:8083
     depends_on:
       postgres:
         condition: service_healthy

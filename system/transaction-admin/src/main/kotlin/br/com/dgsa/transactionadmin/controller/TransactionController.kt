@@ -1,5 +1,6 @@
 package br.com.dgsa.transactionadmin.controller
 
+import br.com.dgsa.transactionadmin.client.HoldingAdminNotifier
 import br.com.dgsa.transactionadmin.domain.AssetTransaction
 import br.com.dgsa.transactionadmin.domain.TransactionType
 import br.com.dgsa.transactionadmin.repository.AssetTransactionRepository
@@ -22,6 +23,7 @@ import java.math.BigDecimal
 @RequestMapping("/api/transactions")
 class TransactionController(
 	private val transactionRepository: AssetTransactionRepository,
+	private val holdingAdminNotifier: HoldingAdminNotifier,
 ) {
 
 	@GetMapping
@@ -45,6 +47,7 @@ class TransactionController(
 	fun create(@Valid @RequestBody transaction: AssetTransaction): ResponseEntity<AssetTransaction> {
 		validate(transaction)
 		val saved = transactionRepository.save(transaction)
+		holdingAdminNotifier.notifyRecalculate()
 		return ResponseEntity.status(HttpStatus.CREATED).body(saved)
 	}
 
@@ -63,7 +66,9 @@ class TransactionController(
 		existing.fees = transaction.fees
 		existing.tradeDate = transaction.tradeDate
 		existing.notes = transaction.notes
-		return transactionRepository.save(existing)
+		val saved = transactionRepository.save(existing)
+		holdingAdminNotifier.notifyRecalculate()
+		return saved
 	}
 
 	@DeleteMapping("/{id}")
@@ -72,6 +77,7 @@ class TransactionController(
 			throw ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction $id not found")
 		}
 		transactionRepository.deleteById(id)
+		holdingAdminNotifier.notifyRecalculate()
 		return ResponseEntity.noContent().build()
 	}
 

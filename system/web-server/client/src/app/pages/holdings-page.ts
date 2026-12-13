@@ -11,9 +11,7 @@ import { Asset, Holding } from '../models/models';
     <div class="page">
       <div class="header">
         <h1>Posições (Holdings)</h1>
-        <button class="btn primary" (click)="recalculate()" [disabled]="recalculating()">
-          {{ recalculating() ? 'Recalculando...' : 'Recalcular saldos' }}
-        </button>
+        <span class="hint">Atualizado automaticamente a cada operação</span>
       </div>
 
       @if (error()) {
@@ -37,7 +35,7 @@ import { Asset, Holding } from '../models/models';
                 <td>{{ h.updatedAt | date:'dd/MM/yyyy HH:mm' }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty">Nenhuma posição. Registre operações e clique em "Recalcular saldos".</td></tr>
+              <tr><td colspan="5" class="empty">Nenhuma posição. Registre operações na aba "Operações".</td></tr>
             }
           </tbody>
         </table>
@@ -50,10 +48,8 @@ import { Asset, Holding } from '../models/models';
     .table { width: 100%; border-collapse: collapse; background: #fff; }
     .table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #eee; }
     .table th { background: #f5f5f5; }
-    .btn { padding: .4rem .8rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
-    .btn.primary { background: #1a56db; color: #fff; border-color: #1a56db; }
-    .btn.primary:disabled { opacity: .6; cursor: default; }
     .error { color: #b91c1c; }
+    .hint { color: #777; font-size: .85rem; }
     .empty { text-align: center; color: #777; padding: 1.5rem; }
   `],
 })
@@ -64,7 +60,6 @@ export class HoldingsPage implements OnInit {
   readonly holdings = signal<Holding[]>([]);
   readonly assets = signal<Asset[]>([]);
   readonly loading = signal(true);
-  readonly recalculating = signal(false);
   readonly error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -82,21 +77,6 @@ export class HoldingsPage implements OnInit {
       error: () => {
         this.error.set('Falha ao carregar posições. Verifique se o holding-admin está no ar.');
         this.loading.set(false);
-      },
-    });
-  }
-
-  recalculate(): void {
-    this.error.set(null);
-    this.recalculating.set(true);
-    this.holdingService.recalculate().subscribe({
-      next: (holdings) => {
-        this.holdings.set(holdings);
-        this.recalculating.set(false);
-      },
-      error: () => {
-        this.error.set('Falha ao recalcular saldos.');
-        this.recalculating.set(false);
       },
     });
   }
