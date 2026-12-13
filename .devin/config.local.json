@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(./gradlew)",
+      "Exec(npx ng)",
+      "Exec(git status)",
+      "Exec(ls)",
+      "Exec(docker ps)",
+      "Exec(mkdir)",
+      "Exec(chmod)",
+      "Exec(mv)",
+      "Exec(bash)",
+      "Exec(curl)",
+      "Exec(unzip)",
+      "Exec(sleep)",
+      "Exec(netstat)",
+      "Exec(powershell)",
+      "Exec(docker compose)",
+      "Exec(docker logs)",
+      "Exec(docker exec)",
+      "Exec(rm)",
+      "Exec(grep)",
+      "Exec(DATABASE_URL=\"jdbc:postgresql://localhost:5432/portfolio_flyway_test\" ./gradlew)",
+      "Exec(SERVER_PORT=8091 SPRING_DATASOURCE_URL=\"jdbc:postgresql://localhost:5432/portfolio_flyway_test\" ./gradlew)",
+      "Exec(python)"
+    ]
+  }
+}

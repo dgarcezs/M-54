@@ -1,0 +1,55 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
+	id 'org.jetbrains.kotlin.jvm' version '2.4.21' apply false
+	id 'org.jetbrains.kotlin.plugin.spring' version '2.4.21' apply false
+}
+
+group = 'br.com.dgsa'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+subprojects { sub ->
+	// Only runtime service modules under ':system:' get the shared Spring Boot/Kotlin config.
+	// Grouping projects (e.g. ':system') and tooling modules (e.g. ':tools') are skipped.
+	if (sub.path.startsWith(':system:')) {
+		repositories {
+			mavenCentral()
+		}
+
+		apply plugin: 'org.springframework.boot'
+		apply plugin: 'io.spring.dependency-management'
+		apply plugin: 'org.jetbrains.kotlin.jvm'
+		apply plugin: 'org.jetbrains.kotlin.plugin.spring'
+
+		kotlin {
+			jvmToolchain(25)
+		}
+
+		tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+			compilerOptions {
+				jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_24)
+			}
+		}
+
+		tasks.withType(JavaCompile).configureEach {
+			options.release.set(24)
+		}
+
+		dependencies {
+			implementation 'org.springframework.boot:spring-boot-starter-web'
+			testImplementation 'org.springframework.boot:spring-boot-starter-test'
+			testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+		}
+
+		tasks.named('test') {
+			useJUnitPlatform()
+		}
+	}
+}

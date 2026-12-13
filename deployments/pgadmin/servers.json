@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "portfolio",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "portfolio",
+      "Username": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}

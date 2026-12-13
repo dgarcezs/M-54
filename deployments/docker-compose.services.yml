@@ -1,0 +1,56 @@
+services:
+  asset-admin:
+    build: ../system/asset-admin
+    image: asset-admin:latest
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  transaction-admin:
+    build: ../system/transaction-admin
+    image: transaction-admin:latest
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  holding-admin:
+    build: ../system/holding-admin
+    image: holding-admin:latest
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      PORTFOLIO_SERVICES_TRANSACTIONADMIN_BASEURL: http://transaction-admin:8082
+    depends_on:
+      postgres:
+        condition: service_healthy
+      transaction-admin:
+        condition: service_started
+
+  web-server:
+    build: ../system/web-server
+    image: web-server:latest
+    ports:
+      - "8080:8080"
+    environment:
+      PORTFOLIO_SERVICES_ASSETADMIN_BASEURL: http://asset-admin:8081
+      PORTFOLIO_SERVICES_TRANSACTIONADMIN_BASEURL: http://transaction-admin:8082
+      PORTFOLIO_SERVICES_HOLDINGADMIN_BASEURL: http://holding-admin:8083
+    depends_on:
+      - asset-admin
+      - transaction-admin
+      - holding-admin

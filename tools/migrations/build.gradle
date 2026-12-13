@@ -1,0 +1,26 @@
+plugins {
+	id 'java'
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.flywaydb:flyway-core:11.19.1'
+	implementation 'org.flywaydb:flyway-database-postgresql:11.19.1'
+	implementation 'org.postgresql:postgresql:42.7.7'
+}
+
+tasks.register('migrate', JavaExec) {
+	group = 'flyway'
+	description = 'Runs Flyway database migrations'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass.set('br.com.dgsa.tools.FlywayMigrate')
+}
