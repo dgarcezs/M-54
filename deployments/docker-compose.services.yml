@@ -22,6 +22,7 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       PORTFOLIO_SERVICES_HOLDINGADMIN_BASEURL: http://holding-admin:8083
+      PORTFOLIO_SERVICES_PRICEADMIN_BASEURL: http://price-admin:8084
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,11 +37,57 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       PORTFOLIO_SERVICES_TRANSACTIONADMIN_BASEURL: http://transaction-admin:8082
+      PORTFOLIO_SERVICES_PRICEADMIN_BASEURL: http://price-admin:8084
+      PORTFOLIO_SERVICES_PORTFOLIOADMIN_BASEURL: http://portfolio-admin:8085
     depends_on:
       postgres:
         condition: service_healthy
       transaction-admin:
         condition: service_started
+      price-admin:
+        condition: service_started
+      portfolio-admin:
+        condition: service_started
+
+  price-admin:
+    build: ../system/price-admin
+    image: price-admin:latest
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      PORTFOLIO_SERVICES_ASSETADMIN_BASEURL: http://asset-admin:8081
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  portfolio-admin:
+    build: ../system/portfolio-admin
+    image: portfolio-admin:latest
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ca-admin:
+    build: ../system/ca-admin
+    image: ca-admin:latest
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/portfolio
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   web-server:
     build: ../system/web-server
@@ -51,7 +98,13 @@ services:
       PORTFOLIO_SERVICES_ASSETADMIN_BASEURL: http://asset-admin:8081
       PORTFOLIO_SERVICES_TRANSACTIONADMIN_BASEURL: http://transaction-admin:8082
       PORTFOLIO_SERVICES_HOLDINGADMIN_BASEURL: http://holding-admin:8083
+      PORTFOLIO_SERVICES_PRICEADMIN_BASEURL: http://price-admin:8084
+      PORTFOLIO_SERVICES_PORTFOLIOADMIN_BASEURL: http://portfolio-admin:8085
+      PORTFOLIO_SERVICES_CAADMIN_BASEURL: http://ca-admin:8086
     depends_on:
       - asset-admin
       - transaction-admin
       - holding-admin
+      - price-admin
+      - portfolio-admin
+      - ca-admin

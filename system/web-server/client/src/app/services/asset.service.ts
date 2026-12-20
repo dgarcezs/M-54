@@ -1,14 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Asset, AssetType } from '../models/models';
+import { Asset } from '../models/models';
 
 @Injectable({ providedIn: 'root' })
 export class AssetService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8080/api/assets';
 
-  list(type?: AssetType): Observable<Asset[]> {
+  list(type?: string): Observable<Asset[]> {
     const params = type ? new HttpParams().set('type', type) : undefined;
     return this.http.get<Asset[]>(this.baseUrl, { params });
   }

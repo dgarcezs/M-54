@@ -8,9 +8,10 @@ export class TransactionService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8080/api/transactions';
 
-  list(assetId?: number, type?: TransactionType): Observable<AssetTransaction[]> {
+  list(assetId?: number, type?: TransactionType, portfolioId?: number): Observable<AssetTransaction[]> {
     let params = new HttpParams();
     if (assetId !== undefined) params = params.set('assetId', assetId);
+    if (portfolioId !== undefined) params = params.set('portfolioId', portfolioId);
     if (type) params = params.set('type', type);
     return this.http.get<AssetTransaction[]>(this.baseUrl, { params });
   }

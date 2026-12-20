@@ -24,12 +24,14 @@ class TransactionsController(
 	@GetMapping
 	fun list(
 		@RequestParam(required = false) assetId: Long?,
+		@RequestParam(required = false) portfolioId: Long?,
 		@RequestParam(required = false) type: String?,
 	): ResponseEntity<String> = proxy {
 		val uri = buildString {
 			append("/api/transactions")
 			val params = buildList {
 				if (assetId != null) add("assetId=$assetId")
+				if (portfolioId != null) add("portfolioId=$portfolioId")
 				if (type != null) add("type=$type")
 			}
 			if (params.isNotEmpty()) append("?").append(params.joinToString("&"))

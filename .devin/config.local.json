@@ -22,7 +22,8 @@
       "Exec(grep)",
       "Exec(DATABASE_URL=\"jdbc:postgresql://localhost:5432/portfolio_flyway_test\" ./gradlew)",
       "Exec(SERVER_PORT=8091 SPRING_DATASOURCE_URL=\"jdbc:postgresql://localhost:5432/portfolio_flyway_test\" ./gradlew)",
-      "Exec(python)"
+      "Exec(python)",
+      "Exec(sed)"
     ]
   }
 }

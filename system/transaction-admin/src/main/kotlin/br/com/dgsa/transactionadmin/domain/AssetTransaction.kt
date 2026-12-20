@@ -22,6 +22,9 @@ class AssetTransaction(
 
 	var assetId: Long = 0,
 
+	@Column(name = "portfolio_id")
+	var portfolioId: Long? = null,
+
 	@Enumerated(EnumType.STRING)
 	var type: TransactionType = TransactionType.BUY,
 
@@ -48,4 +51,5 @@ class AssetTransaction(
 enum class TransactionType {
 	BUY,
 	SELL,
+	CARREGAMENTO,
 }

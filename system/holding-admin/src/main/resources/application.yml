@@ -14,6 +14,10 @@ portfolio:
   services:
     transaction-admin:
       base-url: http://localhost:8082
+    price-admin:
+      base-url: http://localhost:8084
+    portfolio-admin:
+      base-url: http://localhost:8085
 
 server:
   port: 8083

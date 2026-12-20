@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.client.RestClient
 
@@ -15,17 +16,39 @@ class HoldingsController(
 ) {
 
 	@GetMapping
-	fun list(): ResponseEntity<String> = proxy {
+	fun list(
+		@RequestParam(required = false) portfolioId: Long?,
+		@RequestParam(required = false) assetId: Long?,
+	): ResponseEntity<String> = proxy {
 		holdingAdminClient.get()
-			.uri("/api/holdings")
+			.uri { uri ->
+				uri.path("/api/holdings")
+				if (portfolioId != null) uri.queryParam("portfolioId", portfolioId)
+				if (assetId != null) uri.queryParam("assetId", assetId)
+				uri.build()
+			}
 			.retrieve()
 			.toEntity(String::class.java)
 	}
 
-	@GetMapping("/{assetId}")
-	fun get(@PathVariable assetId: Long): ResponseEntity<String> = proxy {
+	@GetMapping("/latest")
+	fun latest(
+		@RequestParam(required = false) portfolioId: Long?,
+	): ResponseEntity<String> = proxy {
 		holdingAdminClient.get()
-			.uri("/api/holdings/{assetId}", assetId)
+			.uri { uri ->
+				uri.path("/api/holdings/latest")
+				if (portfolioId != null) uri.queryParam("portfolioId", portfolioId)
+				uri.build()
+			}
+			.retrieve()
+			.toEntity(String::class.java)
+	}
+
+	@GetMapping("/{portfolioId}/{assetId}")
+	fun get(@PathVariable portfolioId: Long, @PathVariable assetId: Long): ResponseEntity<String> = proxy {
+		holdingAdminClient.get()
+			.uri("/api/holdings/{portfolioId}/{assetId}", portfolioId, assetId)
 			.retrieve()
 			.toEntity(String::class.java)
 	}

@@ -13,6 +13,12 @@ portfolio:
       base-url: http://localhost:8082
     holding-admin:
       base-url: http://localhost:8083
+    price-admin:
+      base-url: http://localhost:8084
+    portfolio-admin:
+      base-url: http://localhost:8085
+    ca-admin:
+      base-url: http://localhost:8086
 
 server:
   port: 8080

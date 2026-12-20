@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AssetService } from '../services/asset.service';
+import { PortfolioContext } from '../services/portfolio-context.service';
 import { TransactionService } from '../services/transaction.service';
 import { Asset, AssetTransaction, TransactionType } from '../models/models';
 
@@ -32,6 +33,7 @@ import { Asset, AssetTransaction, TransactionType } from '../models/models';
               <select name="type" [(ngModel)]="form.type">
                 <option value="BUY">Compra</option>
                 <option value="SELL">Venda</option>
+                <option value="CARREGAMENTO">Carregamento</option>
               </select>
             </label>
             <label>Quantidade <input name="quantity" type="number" step="any" min="0" [(ngModel)]="form.quantity" required /></label>
@@ -63,7 +65,7 @@ import { Asset, AssetTransaction, TransactionType } from '../models/models';
                 <td>{{ t.id }}</td>
                 <td>{{ t.tradeDate }}</td>
                 <td>{{ assetLabel(t.assetId) }}</td>
-                <td><span [class]="'badge ' + (t.type === 'BUY' ? 'buy' : 'sell')">{{ t.type }}</span></td>
+                <td><span [class]="'badge ' + badgeClass(t.type)">{{ typeLabel(t.type) }}</span></td>
                 <td>{{ t.quantity }}</td>
                 <td>{{ t.unitPrice | number:'1.2-2' }}</td>
                 <td>{{ t.fees | number:'1.2-2' }}</td>
@@ -81,32 +83,11 @@ import { Asset, AssetTransaction, TransactionType } from '../models/models';
       }
     </div>
   `,
-  styles: [`
-    .page { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    .form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .75rem; }
-    label { display: flex; flex-direction: column; font-size: .85rem; gap: .25rem; }
-    input, select { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 4px; }
-    .actions { display: flex; gap: .5rem; margin-top: .75rem; }
-    .table { width: 100%; border-collapse: collapse; background: #fff; }
-    .table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #eee; }
-    .table th { background: #f5f5f5; }
-    .row-actions { display: flex; gap: .4rem; }
-    .btn { padding: .4rem .8rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; text-decoration: none; }
-    .btn.primary { background: #1a56db; color: #fff; border-color: #1a56db; }
-    .btn.danger { color: #b91c1c; border-color: #fca5a5; }
-    .btn.small { padding: .2rem .55rem; font-size: .8rem; }
-    .badge { padding: .15rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
-    .badge.buy { background: #dcfce7; color: #166534; }
-    .badge.sell { background: #fee2e2; color: #991b1b; }
-    .error { color: #b91c1c; }
-    .empty { text-align: center; color: #777; padding: 1.5rem; }
-  `],
 })
 export class TransactionsPage implements OnInit {
   private readonly transactionService = inject(TransactionService);
   private readonly assetService = inject(AssetService);
+  private readonly ctx = inject(PortfolioContext);
   private readonly route = inject(ActivatedRoute);
 
   readonly transactions = signal<AssetTransaction[]>([]);
@@ -116,17 +97,25 @@ export class TransactionsPage implements OnInit {
   readonly formOpen = signal(false);
   readonly editingId = signal<number | null>(null);
 
+  private filterAssetId?: number;
   form: AssetTransaction = this.emptyForm();
+
+  constructor() {
+    effect(() => {
+      this.ctx.selectedId();
+      this.load();
+    });
+  }
 
   ngOnInit(): void {
     this.assetService.list().subscribe({ next: (a) => this.assets.set(a) });
     const assetId = Number(this.route.snapshot.queryParamMap.get('assetId'));
-    this.load(Number.isFinite(assetId) && assetId > 0 ? assetId : undefined);
+    this.filterAssetId = Number.isFinite(assetId) && assetId > 0 ? assetId : undefined;
   }
 
-  load(assetId?: number): void {
+  load(): void {
     this.loading.set(true);
-    this.transactionService.list(assetId).subscribe({
+    this.transactionService.list(this.filterAssetId, undefined, this.ctx.selectedId() ?? undefined).subscribe({
       next: (transactions) => {
         this.transactions.set(transactions);
         this.loading.set(false);
@@ -140,7 +129,7 @@ export class TransactionsPage implements OnInit {
 
   startCreate(): void {
     this.editingId.set(null);
-    this.form = this.emptyForm();
+    this.form = { ...this.emptyForm(), portfolioId: this.ctx.selectedId() };
     this.formOpen.set(true);
   }
 
@@ -172,6 +161,14 @@ export class TransactionsPage implements OnInit {
     });
   }
 
+  typeLabel(type: TransactionType): string {
+    return { BUY: 'Compra', SELL: 'Venda', CARREGAMENTO: 'Carregamento' }[type] ?? type;
+  }
+
+  badgeClass(type: TransactionType): string {
+    return type === 'BUY' ? 'buy' : type === 'SELL' ? 'sell' : 'carregamento';
+  }
+
   assetLabel(assetId: number): string {
     const asset = this.assets().find((a) => a.id === assetId);
     return asset ? `${asset.ticker} — ${asset.name}` : `#${assetId}`;
@@ -184,6 +181,7 @@ export class TransactionsPage implements OnInit {
   private emptyForm(): AssetTransaction {
     return {
       assetId: null as unknown as number,
+      portfolioId: null,
       type: 'BUY' as TransactionType,
       quantity: 0,
       unitPrice: 0,

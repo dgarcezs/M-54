@@ -2,7 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AssetService } from '../services/asset.service';
-import { Asset, AssetType } from '../models/models';
+import { AssetTypeService } from '../services/asset-type.service';
+import { Asset, AuxType } from '../models/models';
 
 @Component({
   selector: 'app-assets-page',
@@ -21,9 +22,10 @@ import { Asset, AssetType } from '../models/models';
             <label>Ticker <input name="ticker" [(ngModel)]="form.ticker" required maxlength="20" /></label>
             <label>Nome <input name="name" [(ngModel)]="form.name" required /></label>
             <label>Tipo
-              <select name="type" [(ngModel)]="form.type">
-                @for (t of assetTypes; track t) {
-                  <option [value]="t">{{ t }}</option>
+              <select name="type" [(ngModel)]="form.type" required>
+                <option [ngValue]="null" disabled>Selecione...</option>
+                @for (t of assetTypes(); track t.id) {
+                  <option [value]="t.code">{{ t.description ?? t.code }}</option>
                 }
               </select>
             </label>
@@ -72,40 +74,23 @@ import { Asset, AssetType } from '../models/models';
       }
     </div>
   `,
-  styles: [`
-    .page { padding: 1.5rem; max-width: 1100px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-    .form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .75rem; }
-    label { display: flex; flex-direction: column; font-size: .85rem; gap: .25rem; }
-    input, select { padding: .4rem .5rem; border: 1px solid #ccc; border-radius: 4px; }
-    .actions { display: flex; gap: .5rem; margin-top: .75rem; }
-    .table { width: 100%; border-collapse: collapse; background: #fff; }
-    .table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #eee; }
-    .table th { background: #f5f5f5; }
-    .row-actions { display: flex; gap: .4rem; }
-    .btn { padding: .4rem .8rem; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; text-decoration: none; }
-    .btn.primary { background: #1a56db; color: #fff; border-color: #1a56db; }
-    .btn.danger { color: #b91c1c; border-color: #fca5a5; }
-    .btn.small { padding: .2rem .55rem; font-size: .8rem; }
-    .error { color: #b91c1c; }
-    .empty { text-align: center; color: #777; padding: 1.5rem; }
-  `],
 })
 export class AssetsPage implements OnInit {
   private readonly assetService = inject(AssetService);
+  private readonly assetTypeService = inject(AssetTypeService);
 
   readonly assets = signal<Asset[]>([]);
+  readonly assetTypes = signal<AuxType[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly formOpen = signal(false);
   readonly editingId = signal<number | null>(null);
-  readonly assetTypes: AssetType[] = ['STOCK', 'BOND', 'ETF', 'CRYPTO', 'FUND', 'OTHER'];
 
   form: Asset = this.emptyForm();
 
   ngOnInit(): void {
     this.load();
+    this.assetTypeService.list().subscribe({ next: (t) => this.assetTypes.set(t) });
   }
 
   load(): void {

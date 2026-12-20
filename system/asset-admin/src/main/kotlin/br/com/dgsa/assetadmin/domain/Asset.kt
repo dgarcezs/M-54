@@ -2,8 +2,6 @@ package br.com.dgsa.assetadmin.domain
 
 import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.persistence.Entity
-import jakarta.persistence.EnumType
-import jakarta.persistence.Enumerated
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
@@ -22,8 +20,7 @@ class Asset(
 
 	var name: String = "",
 
-	@Enumerated(EnumType.STRING)
-	var type: AssetType = AssetType.STOCK,
+	var type: String = "",
 
 	var currency: String = "BRL",
 
@@ -35,13 +32,4 @@ class Asset(
 ) {
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	var createdAt: Instant = Instant.now()
-}
-
-enum class AssetType {
-	STOCK,
-	BOND,
-	ETF,
-	CRYPTO,
-	FUND,
-	OTHER,
 }

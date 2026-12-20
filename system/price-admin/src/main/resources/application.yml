@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: price-admin
+  datasource:
+    url: jdbc:postgresql://localhost:5432/portfolio
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+portfolio:
+  services:
+    asset-admin:
+      base-url: http://localhost:8081
+
+price:
+  import:
+    cron: "0 30 21 * * *"
+
+server:
+  port: 8084

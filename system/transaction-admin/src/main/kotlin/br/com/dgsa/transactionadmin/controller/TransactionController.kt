@@ -29,8 +29,17 @@ class TransactionController(
 	@GetMapping
 	fun list(
 		@RequestParam(required = false) assetId: Long?,
+		@RequestParam(required = false) portfolioId: Long?,
 		@RequestParam(required = false) type: TransactionType?,
 	): List<AssetTransaction> = when {
+		portfolioId != null && assetId != null && type != null ->
+			transactionRepository.findByPortfolioIdAndAssetIdAndTypeOrderByTradeDateDesc(portfolioId, assetId, type)
+		portfolioId != null && assetId != null ->
+			transactionRepository.findByPortfolioIdAndAssetIdOrderByTradeDateDesc(portfolioId, assetId)
+		portfolioId != null && type != null ->
+			transactionRepository.findByPortfolioIdAndTypeOrderByTradeDateDesc(portfolioId, type)
+		portfolioId != null ->
+			transactionRepository.findByPortfolioIdOrderByTradeDateDesc(portfolioId)
 		assetId != null && type != null ->
 			transactionRepository.findByAssetIdAndTypeOrderByTradeDateDesc(assetId, type)
 		assetId != null ->
@@ -60,6 +69,7 @@ class TransactionController(
 		val existing = transactionRepository.findById(id)
 			.orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Transaction $id not found") }
 		existing.assetId = transaction.assetId
+		existing.portfolioId = transaction.portfolioId
 		existing.type = transaction.type
 		existing.quantity = transaction.quantity
 		existing.unitPrice = transaction.unitPrice

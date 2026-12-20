@@ -17,11 +17,25 @@ class HoldingAdminConfig(
 		RestClient.builder()
 			.baseUrl(properties.transactionAdmin.baseUrl)
 			.build()
+
+	@Bean
+	fun priceAdminClient(): RestClient =
+		RestClient.builder()
+			.baseUrl(properties.priceAdmin.baseUrl)
+			.build()
+
+	@Bean
+	fun portfolioAdminClient(): RestClient =
+		RestClient.builder()
+			.baseUrl(properties.portfolioAdmin.baseUrl)
+			.build()
 }
 
 @ConfigurationProperties(prefix = "portfolio.services")
 class HoldingAdminProperties {
 	var transactionAdmin: Service = Service()
+	var priceAdmin: Service = Service()
+	var portfolioAdmin: Service = Service()
 
 	class Service {
 		var baseUrl: String = ""

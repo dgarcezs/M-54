@@ -1,7 +1,8 @@
-import { DecimalPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { AssetService } from '../services/asset.service';
 import { HoldingService } from '../services/holding.service';
+import { PortfolioContext } from '../services/portfolio-context.service';
 import { Asset, Holding } from '../models/models';
 
 @Component({
@@ -11,7 +12,7 @@ import { Asset, Holding } from '../models/models';
     <div class="page">
       <div class="header">
         <h1>Posições (Holdings)</h1>
-        <span class="hint">Atualizado automaticamente a cada operação</span>
+        <span class="hint">Saldo diário por ativo, valorizado com o PU do dia</span>
       </div>
 
       @if (error()) {
@@ -23,53 +24,52 @@ import { Asset, Holding } from '../models/models';
       } @else {
         <table class="table">
           <thead>
-            <tr><th>Asset</th><th>Quantidade</th><th>Preço médio</th><th>Custo total</th><th>Atualizado em</th></tr>
+            <tr><th>Data</th><th>Asset</th><th>Quantidade</th><th>Preço médio</th><th>PU do dia</th><th>Valor de mercado</th><th>Custo</th></tr>
           </thead>
           <tbody>
-            @for (h of holdings(); track h.assetId) {
+            @for (h of holdings(); track h.id) {
               <tr>
+                <td>{{ h.holdingDate | date:'dd/MM/yyyy' }}</td>
                 <td>{{ assetLabel(h.assetId) }}</td>
                 <td>{{ h.quantity | number:'1.0-8' }}</td>
                 <td>{{ h.averagePrice | number:'1.2-8' }}</td>
+                <td>{{ h.unitPrice != null ? (h.unitPrice | number:'1.2-8') : '—' }}</td>
+                <td>{{ h.totalValue != null ? (h.totalValue | number:'1.2-2') : '—' }}</td>
                 <td>{{ h.totalCost | number:'1.2-2' }}</td>
-                <td>{{ h.updatedAt | date:'dd/MM/yyyy HH:mm' }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="5" class="empty">Nenhuma posição. Registre operações na aba "Operações".</td></tr>
+              <tr><td colspan="7" class="empty">Nenhuma posição neste portfólio. Registre operações na aba "Operações".</td></tr>
             }
           </tbody>
         </table>
       }
     </div>
   `,
-  styles: [`
-    .page { padding: 1.5rem; max-width: 1000px; margin: 0 auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .table { width: 100%; border-collapse: collapse; background: #fff; }
-    .table th, .table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #eee; }
-    .table th { background: #f5f5f5; }
-    .error { color: #b91c1c; }
-    .hint { color: #777; font-size: .85rem; }
-    .empty { text-align: center; color: #777; padding: 1.5rem; }
-  `],
 })
 export class HoldingsPage implements OnInit {
   private readonly holdingService = inject(HoldingService);
   private readonly assetService = inject(AssetService);
+  private readonly ctx = inject(PortfolioContext);
 
   readonly holdings = signal<Holding[]>([]);
   readonly assets = signal<Asset[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
+  constructor() {
+    effect(() => {
+      this.ctx.selectedId();
+      this.load();
+    });
+  }
+
   ngOnInit(): void {
     this.assetService.list().subscribe({ next: (a) => this.assets.set(a) });
-    this.load();
   }
 
   load(): void {
     this.loading.set(true);
-    this.holdingService.list().subscribe({
+    this.holdingService.list(this.ctx.selectedId() ?? undefined).subscribe({
       next: (holdings) => {
         this.holdings.set(holdings);
         this.loading.set(false);
